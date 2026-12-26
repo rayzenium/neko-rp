@@ -1,0 +1,31 @@
+name: Release (Linux)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+      - run: cargo build --release
+      - name: Package Linux binary
+        run: |
+          mkdir -p dist
+          cp target/release/neko-rp dist/neko-rp
+          tar -czf dist/neko-rp-linux-x86_64.tar.gz -C dist neko-rp
+          sha256sum dist/neko-rp-linux-x86_64.tar.gz > dist/neko-rp-linux-x86_64.tar.gz.sha256
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/neko-rp-linux-x86_64.tar.gz
+            dist/neko-rp-linux-x86_64.tar.gz.sha256
