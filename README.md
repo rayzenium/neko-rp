@@ -11,7 +11,7 @@
 **Offline-first solo & group roleplay TUI built in pure Rust.**
 Works with Ollama, llama.cpp, LM Studio, KoboldCpp, or optional Cloud APIs. Fast, single binary, zero browser bloat.
 
-[![CI](https://github.com/<USER>/neko-rp/actions/workflows/ci.yml/badge.svg)](https://github.com/<USER>/neko-rp/actions/workflows/ci.yml) [![Release](https://github.com/<USER>/neko-rp/actions/workflows/release.yml/badge.svg)](https://github.com/<USER>/neko-rp/actions/workflows/release.yml) [![Latest release](https://img.shields.io/github/v/release/<USER>/neko-rp?label=release)](https://github.com/<USER>/neko-rp/releases)
+[![CI](https://github.com/rayzenium/neko-rp/actions/workflows/ci.yml/badge.svg)](https://github.com/<USER>/neko-rp/actions/workflows/ci.yml) [![Release](https://github.com/<USER>/neko-rp/actions/workflows/release.yml/badge.svg)](https://github.com/<USER>/neko-rp/actions/workflows/release.yml) [![Latest release](https://img.shields.io/github/v/release/<USER>/neko-rp?label=release)](https://github.com/<USER>/neko-rp/releases)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Rust](https://img.shields.io/badge/rust-stable-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/) [![Platform: Linux](https://img.shields.io/badge/platform-Linux%20x86__64-262D3A?logo=linux&logoColor=white)](#quick-start) [![Pets](https://img.shields.io/badge/corner%20pets-48-ff79c6)](#pets--themes) [![Themes](https://img.shields.io/badge/themes-24-bd93f9)](#pets--themes) [![Tests](https://img.shields.io/badge/tests-26%20passing-50fa7b)](#testing)
 
