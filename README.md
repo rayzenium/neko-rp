@@ -11,9 +11,16 @@
 **Offline-first solo & group roleplay TUI built in pure Rust.**
 Works with Ollama, llama.cpp, LM Studio, KoboldCpp, or optional Cloud APIs. Fast, single binary, zero browser bloat.
 
-[[https://github.com/rayzenium/neko-rp/actions/workflows/ci.yml/badge.svg]](https://github.com/rayzenium/neko-rp/actions/workflows/ci.yml) [[https://github.com/rayzenium/neko-rp/actions/workflows/release.yml/badge.svg]](https://github.com/rayzenium/neko-rp/actions/workflows/release.yml) [[https://img.shields.io/github/v/release/rayzenium/neko-rp?label=release]](https://github.com/rayzenium/neko-rp/releases)
+<a href="https://github.com/rayzenium/neko-rp/actions/workflows/ci.yml"><img src="https://github.com/rayzenium/neko-rp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/rayzenium/neko-rp/actions/workflows/release.yml"><img src="https://github.com/rayzenium/neko-rp/actions/workflows/release.yml/badge.svg" alt="Release"></a>
+<a href="https://github.com/rayzenium/neko-rp/releases"><img src="https://img.shields.io/github/v/release/rayzenium/neko-rp?label=release" alt="Latest release"></a>
 
-[[https://img.shields.io/badge/license-MIT-blue.svg]](LICENSE) [[https://img.shields.io/badge/rust-stable-orange?logo=rust&logoColor=white]](https://www.rust-lang.org/) [[https://img.shields.io/badge/platform-Linux%20x86__64-262D3A?logo=linux&logoColor=white]](#quick-start) [[https://img.shields.io/badge/corner%20pets-48-ff79c6]](#pets--themes) [[https://img.shields.io/badge/themes-24-bd93f9]](#pets--themes) [[https://img.shields.io/badge/tests-26%20passing-50fa7b]](#testing)
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+<a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/rust-stable-orange?logo=rust&logoColor=white" alt="Rust"></a>
+<a href="#quick-start"><img src="https://img.shields.io/badge/platform-Linux%20x86__64-262D3A?logo=linux&logoColor=white" alt="Platform: Linux"></a>
+<a href="#pets--themes"><img src="https://img.shields.io/badge/corner%20pets-48-ff79c6" alt="Pets"></a>
+<a href="#pets--themes"><img src="https://img.shields.io/badge/themes-24-bd93f9" alt="Themes"></a>
+<a href="#testing"><img src="https://img.shields.io/badge/tests-26%20passing-50fa7b" alt="Tests"></a>
 
 > [!NOTE]
 > **Currently Linux-focused (`x86_64`).** macOS and Windows release binaries may come later if the project grows—for now, `install.sh` grabs prebuilt Linux binaries automatically and falls back to building from source with Cargo.
