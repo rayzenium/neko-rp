@@ -1,0 +1,19 @@
+[package]
+name = "neko-rp"
+version = "0.5.2"
+edition = "2021"
+description = "Claude Code-inspired offline roleplay CLI in pure Rust with watching pets, themes, memory, lorebook, swipes, and optional cloud/installer"
+license = "MIT"
+
+[dependencies]
+crossterm = "0.28"
+ratatui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", default-features = false, features = ["json"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
