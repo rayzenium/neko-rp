@@ -76,13 +76,13 @@ Legend: ✅ shipped · 🚧 planned later
 Downloads the latest prebuilt binary straight into `~/.local/bin/neko-rp` (no Rust required). If no release exists yet, it falls back to building from source.
 
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/rayzenium/neko-rp/main/install.sh](https://raw.githubusercontent.com/rayzenium/neko-rp/main/install.sh) | sh
+curl -fsSL https://raw.githubusercontent.com/rayzenium/neko-rp/main/install.sh | sh
 ```
 
 ### Build from source
 
 ```bash
-git clone [https://github.com/rayzenium/neko-rp.git](https://github.com/rayzenium/neko-rp.git)
+git clone https://github.com/rayzenium/neko-rp.git
 cd neko-rp
 ./install.sh
 ```
