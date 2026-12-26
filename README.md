@@ -7,6 +7,7 @@
 ```
 
 # neko-rp
+<img width="1881" height="1070" alt="Screenshot_20261226_142330" src="https://github.com/user-attachments/assets/d8a0c597-5e63-4137-adbf-914df6b6bb91" />
 
 **Offline-first solo & group roleplay TUI built in pure Rust.**
 Works with Ollama, llama.cpp, LM Studio, KoboldCpp, or optional Cloud APIs. Fast, single binary, zero browser bloat.
