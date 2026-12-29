@@ -81,7 +81,7 @@ fn draw_menu_screen(frame: &mut Frame, app: &App, t: &ThemePalette, area: Rect) 
             " ✦ neko-rp ",
             Style::default().fg(t.accent).add_modifier(Modifier::BOLD),
         ),
-        Span::styled("v0.5.2", Style::default().fg(t.text_dim)),
+        Span::styled("v0.6.1", Style::default().fg(t.text_dim)),
         Span::styled(
             "  ·  offline solo & group roleplay",
             Style::default().fg(t.text_muted),
@@ -516,6 +516,7 @@ fn draw_home_screen(frame: &mut Frame, app: &App, t: &ThemePalette, area: Rect) 
     let mut bar_spans = Vec::new();
     for (idx, (key, label)) in [
         ("Enter", "Chat"),
+        ("s", "New Chat"),
         ("c", "Group"),
         ("n", "New"),
         ("e", "Edit"),
@@ -1225,7 +1226,7 @@ fn draw_chars_modal(frame: &mut Frame, app: &App, t: &ThemePalette, area: Rect) 
             .border_style(Style::default().fg(t.accent))
             .style(Style::default().bg(t.bg_modal))
             .title(Span::styled(
-                " Characters (Enter switch · n new · e edit · d delete · Esc close) ",
+                " Characters (Enter resume · s new chat · n new char · e edit · d delete · Esc close) ",
                 Style::default().fg(t.accent).add_modifier(Modifier::BOLD),
             )),
     );
@@ -1643,7 +1644,7 @@ fn draw_prompt_picker_modal(frame: &mut Frame, app: &App, t: &ThemePalette, area
             .border_style(Style::default().fg(t.accent))
             .style(Style::default().bg(t.bg_modal))
             .title(Span::styled(
-                " Master Prompt Presets (Enter select · e edit custom · Esc close) ",
+                " Master Prompt Presets (Enter select · e edit · r reset · Esc close) ",
                 Style::default().fg(t.accent).add_modifier(Modifier::BOLD),
             )),
         rect,
@@ -1660,7 +1661,13 @@ fn draw_prompt_picker_modal(frame: &mut Frame, app: &App, t: &ThemePalette, area
             } else {
                 Style::default()
             };
-            let badge = if active { " ●" } else { "" };
+            let edited = if app.config.has_prompt_override(*preset) { " [edited]" } else { "" };
+            let badge = match (active, !edited.is_empty()) {
+                (true, true) => " [edited] ●",
+                (true, false) => " ●",
+                (false, true) => " [edited]",
+                (false, false) => "",
+            };
             ListItem::new(Line::from(vec![
                 Span::styled(if selected { " ❯ " } else { "   " }, Style::default().fg(t.accent)),
                 Span::styled(
@@ -1682,9 +1689,15 @@ fn draw_prompt_picker_modal(frame: &mut Frame, app: &App, t: &ThemePalette, area
         .get(app.modal_idx)
         .copied()
         .unwrap_or(MasterPromptPreset::Vivid);
+    let override_txt = app.config.effective_prompt_override(hovered);
+    let preview_preset = if !override_txt.trim().is_empty() {
+        MasterPromptPreset::Custom
+    } else {
+        hovered
+    };
     let preview_text = master_prompt_body(
-        hovered,
-        &app.config.custom_master_prompt,
+        preview_preset,
+        override_txt,
         &app.active_char().name,
         &app.active_persona().name,
         app.is_group_chat(),
@@ -1733,7 +1746,7 @@ fn draw_custom_prompt_editor_modal(frame: &mut Frame, app: &App, t: &ThemePalett
                 .border_style(Style::default().fg(t.accent))
                 .style(Style::default().bg(t.bg_modal))
                 .title(Span::styled(
-                    " Custom Master Prompt (paste safe · Shift+Enter newline · Enter save · Esc back) ",
+                    format!(" Edit Prompt: {} (paste safe · Shift+Enter newline · Enter save · Esc back) ", app.editing_prompt_preset.label()),
                     Style::default().fg(t.accent).add_modifier(Modifier::BOLD),
                 )),
         );

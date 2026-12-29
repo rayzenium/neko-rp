@@ -282,6 +282,7 @@ pub struct App {
     pub persona_form: PersonaForm,
     pub cloud_form: CloudForm,
     pub custom_prompt_draft: String,
+    pub editing_prompt_preset: MasterPromptPreset,
 
     pub is_generating: bool,
     pub stream_rx: Option<Receiver<StreamEvent>>,
@@ -333,10 +334,12 @@ pub const SLASH_COMMANDS: &[(&str, &str)] = &[
     ("/persona", "Manage your permanent User-Persona"),
     ("/sys", "Inspect exact active Master + character prompt"),
     ("/params", "Show or tweak temp, min_p, repeat_penalty, reasoning"),
+    ("/think", "Toggle thinking/reasoning mode (/think on|off)"),
     ("/retry", "Generate another take (keeps old take as swipe)"),
     ("/undo", "Remove the last turn"),
     ("/save", "Save session (/save [name])"),
     ("/load", "Load session (/load <name>)"),
+    ("/new", "Start a brand-new chat session with this character"),
     ("/clear", "Clear chat, memory, and this character's autosave"),
     ("/help", "Show all commands & keybindings"),
     ("/quit", "Save & exit neko-rp"),
@@ -441,6 +444,7 @@ impl App {
             persona_form: PersonaForm::default(),
             cloud_form,
             custom_prompt_draft,
+            editing_prompt_preset: MasterPromptPreset::Custom,
             is_generating: false,
             stream_rx: None,
             cancel_flag: Arc::new(AtomicBool::new(false)),
@@ -719,6 +723,27 @@ impl App {
             self.select_character(idx);
             self.screen = Screen::Chat;
             self.scroll_from_bottom = 0;
+        }
+    }
+
+    pub fn start_new_chat_with(&mut self, idx: usize) {
+        if idx < self.characters.len() {
+            if !self.transcript.is_empty() {
+                self.save_last_session();
+            }
+            self.group_members.clear();
+            self.pending_speakers.clear();
+            self.active_char_idx = idx;
+            self.home_idx = idx;
+            self.config.last_character = self.characters[idx].name.clone();
+            let _ = self.config.save();
+            self.scene_memory.clear();
+            self.lorebook.clear();
+            self.seed_greeting();
+            self.save_last_session();
+            self.screen = Screen::Chat;
+            self.scroll_from_bottom = 0;
+            self.set_toast(format!("Started new chat with {}", self.characters[idx].name));
         }
     }
 
@@ -1296,8 +1321,12 @@ impl App {
     }
 
     fn current_system_prompt(&self) -> String {
-        let preset = self.config.prompt_preset;
-        let custom = self.config.custom_master_prompt.as_str();
+        let custom = self.config.effective_prompt_override(self.config.prompt_preset);
+        let active_preset = if !custom.trim().is_empty() {
+            MasterPromptPreset::Custom
+        } else {
+            self.config.prompt_preset
+        };
         let lore = self.triggered_lore_entries();
         if self.is_group_chat() {
             let speaker = self.active_char();
@@ -1310,7 +1339,7 @@ impl App {
             speaker.build_group_system_prompt(
                 &others,
                 self.active_persona(),
-                preset,
+                active_preset,
                 custom,
                 &self.scene_memory,
                 &lore,
@@ -1318,7 +1347,7 @@ impl App {
         } else {
             self.active_char().build_system_prompt(
                 self.active_persona(),
-                preset,
+                active_preset,
                 custom,
                 &self.scene_memory,
                 &lore,
@@ -1514,6 +1543,36 @@ impl App {
                 self.modal = ActiveModal::SystemPrompt;
             }
             "/params" => self.handle_params(arg),
+            "/think" => {
+                match arg.trim().to_lowercase().as_str() {
+                    "on" | "1" | "true" | "yes" => self.config.params.reasoning_off = false,
+                    "off" | "0" | "false" | "no" => self.config.params.reasoning_off = true,
+                    "" | "toggle" => self.config.params.reasoning_off = !self.config.params.reasoning_off,
+                    _ => {
+                        self.set_toast("Usage: /think [on|off]");
+                        return;
+                    }
+                }
+                let _ = self.config.save();
+                let state = if self.config.params.reasoning_off { "OFF" } else { "ON" };
+                self.set_toast(format!("Thinking (reasoning): {}", state));
+            }
+            "/new" => {
+                if self.is_generating {
+                    self.set_toast("Stop generation first (Esc).");
+                    return;
+                }
+                if self.is_group_chat() {
+                    self.scene_memory.clear();
+                    self.lorebook.clear();
+                    self.seed_greeting();
+                    self.save_last_session();
+                    self.scroll_from_bottom = 0;
+                    self.set_toast("Started new group chat.");
+                } else {
+                    self.start_new_chat_with(self.active_char_idx);
+                }
+            }
             "/clear" => {
                 self.scene_memory.clear();
                 self.lorebook.clear();
@@ -1830,11 +1889,51 @@ impl App {
         }
     }
 
+    pub fn open_prompt_editor(&mut self, preset: MasterPromptPreset) {
+        self.editing_prompt_preset = preset;
+        let existing = self.config.effective_prompt_override(preset);
+        if !existing.trim().is_empty() {
+            self.custom_prompt_draft = existing.to_string();
+        } else if preset == MasterPromptPreset::Custom {
+            self.custom_prompt_draft.clear();
+        } else {
+            self.custom_prompt_draft = crate::character::default_preset_rules(preset).to_string();
+        }
+        self.modal = ActiveModal::CustomPromptEditor;
+    }
+
+    pub fn reset_prompt_override(&mut self, preset: MasterPromptPreset) {
+        if preset == MasterPromptPreset::Custom {
+            self.config.custom_master_prompt.clear();
+            let _ = self.config.save();
+            self.set_toast("Cleared custom Master Prompt.");
+        } else if self.config.prompt_overrides.remove(preset.label()).is_some() {
+            let _ = self.config.save();
+            self.set_toast(format!("Reset '{}' to default.", preset.label()));
+        } else {
+            self.set_toast(format!("'{}' is already default.", preset.label()));
+        }
+    }
+
     pub fn save_custom_master_prompt(&mut self) {
-        self.config.custom_master_prompt = self.custom_prompt_draft.trim().to_string();
-        self.config.prompt_preset = MasterPromptPreset::Custom;
-        let _ = self.config.save();
-        self.set_toast("Saved custom Master Prompt.");
+        let preset = self.editing_prompt_preset;
+        let text = self.custom_prompt_draft.trim().to_string();
+        if preset == MasterPromptPreset::Custom {
+            self.config.custom_master_prompt = text;
+            self.config.prompt_preset = MasterPromptPreset::Custom;
+            let _ = self.config.save();
+            self.set_toast("Saved custom Master Prompt.");
+        } else {
+            if text.is_empty() {
+                self.config.prompt_overrides.remove(preset.label());
+                self.set_toast(format!("Reset '{}' to default.", preset.label()));
+            } else {
+                self.config.prompt_overrides.insert(preset.label().to_string(), text);
+                self.set_toast(format!("Saved edited '{}' prompt.", preset.label()));
+            }
+            self.config.prompt_preset = preset;
+            let _ = self.config.save();
+        }
     }
 
     pub fn select_character(&mut self, idx: usize) {

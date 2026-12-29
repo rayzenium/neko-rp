@@ -433,6 +433,8 @@ pub struct AppConfig {
     #[serde(default)]
     pub custom_master_prompt: String,
     #[serde(default)]
+    pub prompt_overrides: std::collections::BTreeMap<String, String>,
+    #[serde(default)]
     pub cloud: CloudConfig,
     pub last_character: String,
     pub last_model_id: Option<String>,
@@ -453,6 +455,7 @@ impl Default for AppConfig {
             theme: ThemeKind::WarmDark,
             prompt_preset: MasterPromptPreset::Vivid,
             custom_master_prompt: String::new(),
+            prompt_overrides: std::collections::BTreeMap::new(),
             cloud: CloudConfig::default(),
             last_character: "Miso".to_string(),
             last_model_id: None,
@@ -464,6 +467,25 @@ impl Default for AppConfig {
 }
 
 impl AppConfig {
+    pub fn effective_prompt_override(&self, preset: MasterPromptPreset) -> &str {
+        if preset == MasterPromptPreset::Custom {
+            return self.custom_master_prompt.as_str();
+        }
+        self.prompt_overrides
+            .get(preset.label())
+            .map(|s| s.as_str())
+            .unwrap_or("")
+    }
+
+    pub fn has_prompt_override(&self, preset: MasterPromptPreset) -> bool {
+        preset != MasterPromptPreset::Custom
+            && self
+                .prompt_overrides
+                .get(preset.label())
+                .map(|s| !s.trim().is_empty())
+                .unwrap_or(false)
+    }
+
     pub fn config_dir() -> PathBuf {
         if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
             PathBuf::from(xdg).join("neko-rp")

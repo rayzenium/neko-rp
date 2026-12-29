@@ -1,6 +1,6 @@
 [package]
 name = "neko-rp"
-version = "0.5.2"
+version = "0.6.1"
 edition = "2021"
 description = "Claude Code-inspired offline roleplay CLI in pure Rust with watching pets, themes, memory, lorebook, swipes, and optional cloud/installer"
 license = "MIT"

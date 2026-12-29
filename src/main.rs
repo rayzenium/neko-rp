@@ -38,7 +38,7 @@ fn main() -> io::Result<()> {
     if let Some(first) = args.first() {
         match first.as_str() {
             "--help" | "-h" => {
-                println!("neko-rp v0.5.2");
+                println!("neko-rp v0.6.1");
                 println!("Claude Code-inspired offline solo & group roleplay CLI in pure Rust\n");
                 println!("Usage:");
                 println!("  neko-rp              Launch main menu & interactive TUI");
@@ -48,7 +48,7 @@ fn main() -> io::Result<()> {
                 return Ok(());
             }
             "--version" | "-V" => {
-                println!("neko-rp 0.5.2");
+                println!("neko-rp 0.6.1");
                 return Ok(());
             }
             "--scan" => {
@@ -346,6 +346,9 @@ fn handle_home_key(app: &mut App, code: KeyCode) {
         KeyCode::Enter => {
             app.enter_chat_with(app.home_idx);
         }
+        KeyCode::Char('s') => {
+            app.start_new_chat_with(app.home_idx);
+        }
         KeyCode::Char('c') => {
             app.open_group_builder();
         }
@@ -585,6 +588,12 @@ fn handle_chars_key(app: &mut App, code: KeyCode) {
             }
             app.modal = ActiveModal::None;
         }
+        KeyCode::Char('s') => {
+            if len > 0 {
+                app.start_new_chat_with(app.modal_idx);
+            }
+            app.modal = ActiveModal::None;
+        }
         _ => {}
     }
 }
@@ -742,13 +751,18 @@ fn handle_prompt_picker_key(app: &mut App, code: KeyCode) {
             app.modal_idx = (app.modal_idx + 1) % len;
         }
         KeyCode::Char('e') => {
-            app.custom_prompt_draft = app.config.custom_master_prompt.clone();
-            app.modal = ActiveModal::CustomPromptEditor;
+            if let Some(preset) = MasterPromptPreset::ALL.get(app.modal_idx).copied() {
+                app.open_prompt_editor(preset);
+            }
+        }
+        KeyCode::Char('r') => {
+            if let Some(preset) = MasterPromptPreset::ALL.get(app.modal_idx).copied() {
+                app.reset_prompt_override(preset);
+            }
         }
         KeyCode::Enter => {
             if MasterPromptPreset::ALL.get(app.modal_idx) == Some(&MasterPromptPreset::Custom) {
-                app.custom_prompt_draft = app.config.custom_master_prompt.clone();
-                app.modal = ActiveModal::CustomPromptEditor;
+                app.open_prompt_editor(MasterPromptPreset::Custom);
             } else {
                 app.select_prompt_preset(app.modal_idx);
                 app.modal = ActiveModal::None;
